@@ -211,7 +211,9 @@ export default {
     if (!env.MCP_SECRET || env.MCP_SECRET.length < 16 || /CHANGE_ME|long-random-string/i.test(env.MCP_SECRET)) {
       return new Response("Set the MCP_SECRET secret to your own random string (at least 16 characters) first.", { status: 500 });
     }
-    if (url.pathname !== `/mcp/${env.MCP_SECRET}`) return new Response("Not found", { status: 404 });
+    const viaPath = url.pathname === `/mcp/${env.MCP_SECRET}`;
+    const viaHeader = url.pathname === "/mcp" && request.headers.get("Authorization") === `Bearer ${env.MCP_SECRET}`;
+    if (!viaPath && !viaHeader) return new Response("Not found", { status: 404 });
     if (!env.STATE) return new Response("The STATE KV namespace binding is missing. Redeploy with the default storage setting.", { status: 500 });
 
     const server = buildServer(new StayFree(env));
