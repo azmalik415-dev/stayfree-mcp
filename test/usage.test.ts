@@ -90,4 +90,21 @@ assert.deepEqual(tl.sessions.map((x) => [x.start, x.end, x.app]), [
   ["2026-11-16 20:00", "20:30", "reddit.com"],
 ]);
 
+// Active time counts each moment once across devices; total still adds devices together
+assert.equal(s.active_time.minutes, 75); // no overlap between devices → same as total
+assert.equal(s.active_daily_average, undefined);
+assert.equal(two.active_time.minutes, 105);
+assert.equal(two.active_daily_average?.minutes, 52.5);
+const overlapping = flattenSessions({
+  android_apps: { "com.whatsapp": { sessions: [{ timestamp: ts("2026-11-16T10:20:00"), duration: 1200, install_id: "phone" }] } }, // 10:20–10:40
+  mac_apps: { Notes: { sessions: [{ timestamp: ts("2026-11-16T10:00:00"), duration: 1800, install_id: "mac" }] } }, // 10:00–10:30
+  websites: { "reddit.com": { sessions: [{ timestamp: ts("2026-11-16T10:10:00"), duration: 600, install_id: "chrome" }] } }, // 10:10–10:20, inside Notes
+});
+const both = summarize(clipAndFilter(overlapping, ctx), ctx);
+assert.equal(both.total.minutes, 60); // 20 + 30 + 10
+assert.equal(both.active_time.minutes, 40); // 10:00–10:40
+assert.equal(both.active_time.time, "40m");
+const none = summarize([], ctx);
+assert.equal(none.active_time.minutes, 0);
+
 console.log("all tests passed");

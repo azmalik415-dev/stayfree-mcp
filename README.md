@@ -35,8 +35,11 @@ your StayFree device group with a normal pairing code, the same way you'd link a
 | `connect_device` / `disconnect` | Pair or unpair the connector |
 
 Time where sessions overlap on the same device (a website and the browser it's open in, for
-example) is counted once. Time on different devices is added together. Android apps show
-their real names (YouTube, not `com.google.android.youtube`).
+example) is counted once. In `total`, time on different devices is added together. `active_time`
+counts each minute once across all devices, so using your phone and computer at the same time
+isn't doubled. A desktop app and a browser extension on one computer are separate devices in
+StayFree, so `active_time` is the better answer to "how long was I on screens?". Android apps
+show their real names (YouTube, not `com.google.android.youtube`).
 
 ## Setup (about 5 minutes, all in the browser)
 

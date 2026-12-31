@@ -157,7 +157,8 @@ const label = (s: Session, ctx: Ctx) => ctx.names[s.appId] || s.appId;
 
 /**
  * Overall screen time. Overlapping sessions on the same device count once (e.g. a website and
- * the browser app it was open in), and different devices add up.
+ * the browser app it was open in), and different devices add up in `total`. `active_time` counts
+ * every moment once across all devices, so using a phone and a computer together isn't doubled.
  */
 export function summarize(sessions: Session[], ctx: Ctx, opts: { top?: number } = {}) {
   const top = opts.top ?? 15;
@@ -180,6 +181,7 @@ export function summarize(sessions: Session[], ctx: Ctx, opts: { top?: number } 
     devices.push({ device: ctx.devices[installId] || installId, install_id: installId, platforms, ...dur(devTotal) });
   }
   devices.sort((a, b) => b.minutes - a.minutes);
+  const active = mergeIntervals(sessions.map((s) => [s.start, s.end])).reduce((ms, [a, b]) => ms + b - a, 0);
 
   const appRows = (list: Session[]) => {
     const rows = [...groupBy(list, (s) => `${s.platform}|${s.appId}`).values()].map((g) => {
@@ -198,6 +200,8 @@ export function summarize(sessions: Session[], ctx: Ctx, opts: { top?: number } 
   return {
     total: dur(total),
     daily_average: nDays > 1 ? dur(total / nDays) : undefined,
+    active_time: dur(active),
+    active_daily_average: nDays > 1 ? dur(active / nDays) : undefined,
     by_device: devices,
     by_day: days.length > 1 ? days : undefined,
     by_hour_of_day: perHour.map((ms, h) => ({ hour: h, minutes: minutes(ms) })).filter((x) => x.minutes > 0),

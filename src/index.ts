@@ -111,7 +111,7 @@ const TOOLS: Tool[] = [
     name: "get_screen_time",
     title: "Screen time summary",
     description:
-      "Screen time for a day or date range across all linked devices: total, daily average, per device, per day, per hour of day, top apps and top websites. Overlapping sessions on one device are counted once. Use for 'how much screen time did I have today/this week?', 'what did I use most?', comparisons between weeks (call twice).",
+      "Screen time for a day or date range across all linked devices: total, daily average, per device, per day, per hour of day, top apps and top websites. Overlapping sessions on one device are counted once. `total` adds devices together, so time on two devices at once counts twice; `active_time` counts each minute once across all devices. Use active_time for how long the user was actually on screens. Use for 'how much screen time did I have today/this week?', 'what did I use most?', comparisons between weeks (call twice).",
     inputSchema: {
       ...rangeArgs,
       ...filterArgs,
